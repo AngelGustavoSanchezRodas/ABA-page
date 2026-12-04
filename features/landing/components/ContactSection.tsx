@@ -2,12 +2,11 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MessageCircle, Copy, Check, ArrowUpRight, Sparkles, Mail, Phone, RotateCcw } from 'lucide-react';
-import { SELECT_CONTACT_SERVICE_EVENT } from '@/lib/smoothScroll';
+import { MessageCircle, Copy, Check, ArrowUpRight, Sparkles, Phone, RotateCcw } from 'lucide-react';
+import { ARRIVE_CONTACT_EVENT, SELECT_CONTACT_SERVICE_EVENT } from '@/lib/smoothScroll';
 
 const WHATSAPP_NUMBER = '50258463811';
 const CONTACT_PHONE_DISPLAY = '+502 5846 3811';
-const CONTACT_EMAIL = 'contacto@tripleaestudio.gua.gt';
 
 const serviceOptions = [
   {
@@ -37,7 +36,10 @@ export const ContactSection = () => {
   const [name, setName] = useState('');
   const [business, setBusiness] = useState('');
   const [details, setDetails] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [isArrivedHighlight, setIsArrivedHighlight] = useState(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const arriveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const selectServiceById = (serviceId: string | null) => {
@@ -60,23 +62,50 @@ export const ContactSection = () => {
       selectServiceById(customEvent.detail);
     };
 
+    const handleArrive = () => {
+      if (arriveTimeoutRef.current) {
+        clearTimeout(arriveTimeoutRef.current);
+      }
+      setIsArrivedHighlight(true);
+      arriveTimeoutRef.current = setTimeout(() => {
+        setIsArrivedHighlight(false);
+      }, 1100);
+    };
+
     syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
     window.addEventListener(SELECT_CONTACT_SERVICE_EVENT, handleSelectService);
+    window.addEventListener(ARRIVE_CONTACT_EVENT, handleArrive);
 
     return () => {
       window.removeEventListener('hashchange', syncFromHash);
       window.removeEventListener(SELECT_CONTACT_SERVICE_EVENT, handleSelectService);
+      window.removeEventListener(ARRIVE_CONTACT_EVENT, handleArrive);
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+      if (arriveTimeoutRef.current) {
+        clearTimeout(arriveTimeoutRef.current);
+      }
     };
   }, []);
 
+  const cleanName = name.trim();
+  const cleanBusiness = business.trim();
+  const cleanDetails = details.trim();
+  const hasUserInput = Boolean(cleanName || cleanBusiness || cleanDetails);
+
+  const greetingLine = cleanName
+    ? `Hola Triple A Estudio, soy ${cleanName}${cleanBusiness ? ` de ${cleanBusiness}` : ''}.`
+    : cleanBusiness
+      ? `Hola Triple A Estudio, te escribo de ${cleanBusiness}.`
+      : 'Hola Triple A Estudio.';
+
   const generatedMessage = [
-    `Hola Triple A Estudio, soy ${name.trim() || '[Tu nombre]'}${
-      business.trim() ? ` de ${business.trim()}` : ''
-    }.`,
+    greetingLine,
     `Me interesa: *${selectedService.label}*.`,
-    details.trim()
-      ? `Lo que busco resolver: ${details.trim()}`
+    cleanDetails
+      ? `Lo que busco resolver: ${cleanDetails}`
       : 'Me gustaría conversar sobre lo que necesito para mi negocio.',
   ].join('\n');
 
@@ -85,13 +114,23 @@ export const ContactSection = () => {
   )}`;
 
   const handleCopyMessage = async () => {
+    if (copyTimeoutRef.current) {
+      clearTimeout(copyTimeoutRef.current);
+    }
     try {
       await navigator.clipboard.writeText(generatedMessage);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setCopyStatus('copied');
     } catch {
-      // Fallback silencioso si el navegador bloquea portapapeles
+      setCopyStatus('error');
     }
+    copyTimeoutRef.current = setTimeout(() => setCopyStatus('idle'), 3000);
+  };
+
+  const handleReset = () => {
+    setName('');
+    setBusiness('');
+    setDetails('');
+    setCopyStatus('idle');
   };
 
   return (
@@ -116,21 +155,48 @@ export const ContactSection = () => {
               Selecciona lo que necesitas, completa un par de datos y te llevamos directo al chat con el mensaje ya listo para que te responda personalmente.
             </p>
 
-            <div className="space-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+            <div
+              className={`space-y-6 rounded-2xl border bg-white p-6 transition-all duration-500 sm:p-8 ${
+                isArrivedHighlight
+                  ? 'border-rose-300 shadow-md shadow-rose-500/10 ring-2 ring-rose-200/80'
+                  : 'border-stone-200 shadow-sm'
+              }`}
+            >
               {/* Selector animado de servicio */}
               <div>
-                <label className="mb-2.5 block text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  1. ¿Qué te gustaría construir?
-                </label>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <span
+                    id="contact-service-label"
+                    className="block text-xs font-semibold uppercase tracking-wider text-stone-500"
+                  >
+                    1. ¿Qué te gustaría construir?
+                  </span>
+                  {hasUserInput && (
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-stone-500 transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                    >
+                      <RotateCcw size={12} />
+                      Limpiar
+                    </button>
+                  )}
+                </div>
+                <div
+                  role="radiogroup"
+                  aria-labelledby="contact-service-label"
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                >
                   {serviceOptions.map((option) => {
                     const isActive = option.id === selectedService.id;
                     return (
                       <button
                         key={option.id}
                         type="button"
+                        role="radio"
+                        aria-checked={isActive}
                         onClick={() => setSelectedService(option)}
-                        className={`relative rounded-xl border px-4 py-3 text-left text-xs font-semibold transition-colors ${
+                        className={`relative rounded-xl border px-4 py-3 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
                           isActive
                             ? 'border-rose-300 text-rose-950'
                             : 'border-stone-200 bg-[#FFFBF7] text-stone-600 hover:border-orange-300 hover:text-stone-900'
@@ -226,7 +292,7 @@ export const ContactSection = () => {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-5 py-3.5 text-sm font-semibold text-white shadow-sm shadow-rose-500/20 transition-colors hover:bg-rose-600"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-5 py-3.5 text-sm font-semibold text-white shadow-sm shadow-rose-500/20 transition-colors hover:bg-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4EC]"
                 >
                   <MessageCircle size={18} />
                   Enviar mensaje por WhatsApp
@@ -236,9 +302,9 @@ export const ContactSection = () => {
                 <button
                   type="button"
                   onClick={handleCopyMessage}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-stone-900"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                 >
-                  {copied ? (
+                  {copyStatus === 'copied' ? (
                     <>
                       <Check size={14} className="text-emerald-600" />
                       Mensaje copiado al portapapeles
@@ -250,6 +316,24 @@ export const ContactSection = () => {
                     </>
                   )}
                 </button>
+
+                <div aria-live="polite" className="min-h-4 text-center text-xs">
+                  {copyStatus === 'error' && (
+                    <span className="text-rose-700">
+                      No se pudo copiar automáticamente; selecciona y copia el texto de arriba.
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-center border-t border-orange-200/70 pt-3 text-xs text-stone-600">
+                  <a
+                    href={`tel:+${WHATSAPP_NUMBER}`}
+                    className="inline-flex items-center gap-1.5 font-mono font-medium transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                  >
+                    <Phone size={13} />
+                    Llamar directo: {CONTACT_PHONE_DISPLAY}
+                  </a>
+                </div>
               </div>
             </div>
           </motion.div>

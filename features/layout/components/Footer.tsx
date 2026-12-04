@@ -47,17 +47,12 @@ export const Footer = () => {
               rel="noopener noreferrer"
               className="transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
             >
-              +502 5846 3811
+              WhatsApp: +502 5846 3811
             </a>
             <span aria-hidden="true" className="text-stone-300">
               ·
             </span>
-            <a
-              href="mailto:contacto@tripleaestudio.gua.gt"
-              className="transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-            >
-              contacto@tripleaestudio.gua.gt
-            </a>
+            <p>tripleaestudio.gua.gt</p>
           </div>
         </div>
       </div>
