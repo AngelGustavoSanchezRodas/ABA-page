@@ -1,121 +1,163 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { MessageCircle, Copy, Check, ArrowUpRight, Sparkles, Phone, RotateCcw } from 'lucide-react';
-import { ARRIVE_CONTACT_EVENT, SELECT_CONTACT_SERVICE_EVENT } from '@/lib/smoothScroll';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  Copy,
+  MessageCircle,
+  Phone,
+  Plus,
+  Sparkles,
+} from 'lucide-react';
+import {
+  consumePendingServiceSelection,
+  subscribeToServiceSelection,
+  type ServiceOptionId,
+} from '@/lib/serviceSelection';
+import { ARRIVE_CONTACT_EVENT } from '@/lib/smoothScroll';
+import { button3D } from '@/lib/buttonStyles';
 
-const WHATSAPP_NUMBER = '50258463811';
-const CONTACT_PHONE_DISPLAY = '+502 5846 3811';
+interface ServiceChoice {
+  id: ServiceOptionId;
+  label: string;
+  previewName: string;
+}
 
-const serviceOptions = [
+const SERVICE_CHOICES: ServiceChoice[] = [
   {
-    id: 'software-web',
-    label: 'Software / Plataforma Web',
-    placeholder: 'Ej. Necesito un sistema web para registrar pedidos y controlar inventario...',
+    id: 'web-pos',
+    label: 'Software o Plataforma Web',
+    previewName: 'Software o Plataforma Web',
   },
   {
-    id: 'sistema-excel',
+    id: 'excel',
     label: 'Sistema en Excel',
-    placeholder: 'Ej. Quiero ordenar el control diario de ventas y caja en una hoja automatizada...',
+    previewName: 'Sistema Operativo en Excel',
   },
   {
     id: 'plantillas',
-    label: 'Plantillas y Docs',
-    placeholder: 'Ej. Busco formatos profesionales para cotizaciones y reportes de mi negocio...',
+    label: 'Plantillas y Formatos',
+    previewName: 'Plantillas y Documentación Corporativa',
   },
   {
-    id: 'orientacion',
-    label: 'Quiero recomendación',
-    placeholder: 'Cuéntame qué tarea te quita más tiempo hoy y vemos qué opción te conviene más...',
+    id: 'asesoria',
+    label: 'Quiero una recomendación',
+    previewName: 'una recomendación para ordenar mi operación',
   },
 ];
 
-export const ContactSection = () => {
-  const [selectedService, setSelectedService] = useState(serviceOptions[0]);
+const QUICK_IDEA_CHIPS: string[] = [
+  'Control de inventario y ventas',
+  'Cotizador automático',
+  'Ordenar cierres de caja',
+  'Reemplazar hojas manuales',
+];
+
+const WHATSAPP_PHONE = '50258463811';
+const WHATSAPP_DISPLAY = '+502 5846 3811';
+
+export function ContactSection() {
+  const [selectedService, setSelectedService] =
+    useState<ServiceOptionId>('web-pos');
   const [name, setName] = useState('');
-  const [business, setBusiness] = useState('');
+  const [company, setCompany] = useState('');
   const [details, setDetails] = useState('');
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
-  const [isArrivedHighlight, setIsArrivedHighlight] = useState(false);
-  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const arriveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>(
+    'idle'
+  );
+  const [highlightPreview, setHighlightPreview] = useState(false);
+  const [nameHint, setNameHint] = useState(false);
+
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const highlightTimeoutRef = useRef<number | null>(null);
+  const copyTimeoutRef = useRef<number | null>(null);
+
+  const triggerPreviewFeedback = () => {
+    if (highlightTimeoutRef.current) {
+      window.clearTimeout(highlightTimeoutRef.current);
+    }
+    setHighlightPreview(true);
+    highlightTimeoutRef.current = window.setTimeout(
+      () => setHighlightPreview(false),
+      1200
+    );
+  };
 
   useEffect(() => {
-    const selectServiceById = (serviceId: string | null) => {
-      if (!serviceId) return;
-      const matched = serviceOptions.find((option) => option.id === serviceId);
-      if (matched) {
-        setSelectedService(matched);
+    const pending = consumePendingServiceSelection();
+    if (pending) {
+      window.setTimeout(() => {
+        setSelectedService(pending.serviceId);
+        if (pending.presetMessage) {
+          setDetails(pending.presetMessage);
+        }
+        triggerPreviewFeedback();
+      }, 0);
+    }
+
+    const unsubscribeSelection = subscribeToServiceSelection((detail) => {
+      setSelectedService(detail.serviceId);
+      if (detail.presetMessage) {
+        setDetails(detail.presetMessage);
       }
-    };
-
-    const syncFromHash = () => {
-      const [, query] = window.location.hash.split('?');
-      if (!query) return;
-      const params = new URLSearchParams(query);
-      selectServiceById(params.get('service'));
-    };
-
-    const handleSelectService = (event: Event) => {
-      const customEvent = event as CustomEvent<string>;
-      selectServiceById(customEvent.detail);
-    };
+      triggerPreviewFeedback();
+    });
 
     const handleArrive = () => {
-      if (arriveTimeoutRef.current) {
-        clearTimeout(arriveTimeoutRef.current);
-      }
-      setIsArrivedHighlight(true);
-      arriveTimeoutRef.current = setTimeout(() => {
-        setIsArrivedHighlight(false);
-      }, 1100);
+      triggerPreviewFeedback();
     };
 
-    syncFromHash();
-    window.addEventListener('hashchange', syncFromHash);
-    window.addEventListener(SELECT_CONTACT_SERVICE_EVENT, handleSelectService);
     window.addEventListener(ARRIVE_CONTACT_EVENT, handleArrive);
 
     return () => {
-      window.removeEventListener('hashchange', syncFromHash);
-      window.removeEventListener(SELECT_CONTACT_SERVICE_EVENT, handleSelectService);
+      unsubscribeSelection();
       window.removeEventListener(ARRIVE_CONTACT_EVENT, handleArrive);
-      if (copyTimeoutRef.current) {
-        clearTimeout(copyTimeoutRef.current);
+      if (highlightTimeoutRef.current) {
+        window.clearTimeout(highlightTimeoutRef.current);
       }
-      if (arriveTimeoutRef.current) {
-        clearTimeout(arriveTimeoutRef.current);
+      if (copyTimeoutRef.current) {
+        window.clearTimeout(copyTimeoutRef.current);
       }
     };
   }, []);
 
-  const cleanName = name.trim();
-  const cleanBusiness = business.trim();
-  const cleanDetails = details.trim();
-  const hasUserInput = Boolean(cleanName || cleanBusiness || cleanDetails);
+  const selectedChoice = useMemo(
+    () =>
+      SERVICE_CHOICES.find((item) => item.id === selectedService) ??
+      SERVICE_CHOICES[0],
+    [selectedService]
+  );
 
-  const greetingLine = cleanName
-    ? `Hola Triple A Estudio, soy ${cleanName}${cleanBusiness ? ` de ${cleanBusiness}` : ''}.`
-    : cleanBusiness
-      ? `Hola Triple A Estudio, te escribo de ${cleanBusiness}.`
-      : 'Hola Triple A Estudio.';
+  const generatedMessage = useMemo(() => {
+    const greeting = name.trim()
+      ? `Hola Triple A Estudio, soy ${name.trim()}${
+          company.trim() ? ` de ${company.trim()}` : ''
+        }.`
+      : `Hola Triple A Estudio${
+          company.trim() ? `, escribo de ${company.trim()}` : ''
+        }.`;
 
-  const generatedMessage = [
-    greetingLine,
-    `Me interesa: *${selectedService.label}*.`,
-    cleanDetails
-      ? `Lo que busco resolver: ${cleanDetails}`
-      : 'Me gustaría conversar sobre lo que necesito para mi negocio.',
-  ].join('\n');
+    const interest = `Me interesa: ${selectedChoice.previewName}.`;
+    const body = details.trim()
+      ? `\n\nLo que buscamos resolver: ${details.trim()}`
+      : '\n\nMe gustaría conversar sobre cómo podemos implementarlo en mi negocio.';
 
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    generatedMessage
-  )}`;
+    return `${greeting}\n${interest}${body}`;
+  }, [name, company, selectedChoice, details]);
+
+  const handleAddChip = (chipText: string) => {
+    setDetails((prev) => {
+      const trimmed = prev.trim();
+      if (!trimmed) return `Necesitamos apoyo con: ${chipText.toLowerCase()}.`;
+      if (trimmed.toLowerCase().includes(chipText.toLowerCase())) return prev;
+      return `${trimmed} También nos interesa: ${chipText.toLowerCase()}.`;
+    });
+    triggerPreviewFeedback();
+  };
 
   const handleCopyMessage = async () => {
     if (copyTimeoutRef.current) {
-      clearTimeout(copyTimeoutRef.current);
+      window.clearTimeout(copyTimeoutRef.current);
     }
     try {
       await navigator.clipboard.writeText(generatedMessage);
@@ -123,222 +165,259 @@ export const ContactSection = () => {
     } catch {
       setCopyStatus('error');
     }
-    copyTimeoutRef.current = setTimeout(() => setCopyStatus('idle'), 3000);
+    copyTimeoutRef.current = window.setTimeout(
+      () => setCopyStatus('idle'),
+      2500
+    );
   };
 
-  const handleReset = () => {
-    setName('');
-    setBusiness('');
-    setDetails('');
-    setCopyStatus('idle');
+  const handleSendWhatsApp = () => {
+    if (!name.trim() && !nameHint) {
+      setNameHint(true);
+      nameInputRef.current?.focus();
+      return;
+    }
+
+    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
+      generatedMessage
+    )}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <section id="contact" className="bg-[#FFFBF7] py-24 lg:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-          {/* Columna Izquierda: Formulario constructor */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ type: 'spring', stiffness: 250, damping: 24 }}
-            className="lg:col-span-7"
-          >
-            <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-rose-600">
-              03 — Contacto directo
-            </p>
-            <h2 className="mb-4 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-              Arma tu mensaje y platiquemos
-            </h2>
-            <p className="mb-8 max-w-xl text-base leading-relaxed text-stone-600">
-              Selecciona lo que necesitas, completa un par de datos y te llevamos directo al chat con el mensaje ya listo para que te responda personalmente.
-            </p>
+    <section
+      id="contact"
+      className="border-t border-stone-200/80 bg-[#FFFBF9] py-20 md:py-28"
+    >
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="max-w-2xl">
+          <span className="text-xs font-bold uppercase tracking-widest text-rose-600">
+            03 · Contacto directo
+          </span>
+          <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
+            Arma tu mensaje y platiquemos
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
+            Selecciona lo que necesitas, completa un par de datos y te llevamos directo a WhatsApp con el mensaje listo para responderte personalmente.
+          </p>
+        </div>
 
-            <div
-              className={`space-y-6 rounded-2xl border bg-white p-6 transition-all duration-500 sm:p-8 ${
-                isArrivedHighlight
-                  ? 'border-rose-300 shadow-md shadow-rose-500/10 ring-2 ring-rose-200/80'
-                  : 'border-stone-200 shadow-sm'
-              }`}
-            >
-              {/* Selector animado de servicio */}
-              <div>
-                <div className="mb-2.5 flex items-center justify-between gap-2">
-                  <span
-                    id="contact-service-label"
-                    className="block text-xs font-semibold uppercase tracking-wider text-stone-500"
-                  >
-                    1. ¿Qué te gustaría construir?
-                  </span>
-                  {hasUserInput && (
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
+          {/* Columna izquierda: Formulario interactivo */}
+          <div className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
+            {/* Paso 1 */}
+            <div>
+              <span
+                id="contact-service-label"
+                className="block text-xs font-bold uppercase tracking-wider text-stone-700"
+              >
+                1. ¿Qué necesitas construir?
+              </span>
+              <div
+                role="radiogroup"
+                aria-labelledby="contact-service-label"
+                className="mt-3 grid gap-2.5 sm:grid-cols-2"
+              >
+                {SERVICE_CHOICES.map((choice) => {
+                  const isActive = choice.id === selectedService;
+                  return (
                     <button
+                      key={choice.id}
                       type="button"
-                      onClick={handleReset}
-                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-stone-500 transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                      role="radio"
+                      aria-checked={isActive}
+                      onClick={() => {
+                        setSelectedService(choice.id);
+                        triggerPreviewFeedback();
+                      }}
+                      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left text-xs font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 ${
+                        isActive
+                          ? '-translate-y-0.5 border-rose-500 bg-rose-50/90 text-rose-900 shadow-[0_3px_0_0_#fda4af] active:translate-y-[1px] active:shadow-[0_1px_0_0_#fda4af]'
+                          : 'border-stone-200 bg-white text-stone-700 shadow-[0_2px_0_0_#e7e5e4] hover:-translate-y-0.5 hover:border-stone-300 hover:bg-stone-50 hover:shadow-[0_3px_0_0_#d6d3d1] active:translate-y-[1px] active:shadow-[0_1px_0_0_#d6d3d1]'
+                      }`}
                     >
-                      <RotateCcw size={12} />
-                      Limpiar
-                    </button>
-                  )}
-                </div>
-                <div
-                  role="radiogroup"
-                  aria-labelledby="contact-service-label"
-                  className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-                >
-                  {serviceOptions.map((option) => {
-                    const isActive = option.id === selectedService.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={isActive}
-                        onClick={() => setSelectedService(option)}
-                        className={`relative rounded-xl border px-4 py-3 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
-                          isActive
-                            ? 'border-rose-300 text-rose-950'
-                            : 'border-stone-200 bg-[#FFFBF7] text-stone-600 hover:border-orange-300 hover:text-stone-900'
+                      <span>{choice.label}</span>
+                      <span
+                        className={`h-2 w-2 rounded-full transition-colors ${
+                          isActive ? 'bg-rose-600' : 'bg-stone-200'
                         }`}
-                      >
-                        {isActive && (
-                          <motion.span
-                            layoutId="contact-service-pill"
-                            transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-                            className="absolute inset-0 rounded-xl bg-rose-50"
-                          />
-                        )}
-                        <span className="relative z-10">{option.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                      />
+                    </button>
+                  );
+                })}
               </div>
+            </div>
 
-              {/* Nombre y Negocio */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="client-name" className="mb-1.5 block text-xs font-semibold text-stone-700">
-                    2. Tu nombre
-                  </label>
-                  <input
-                    id="client-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Ej. Andrea Morales"
-                    className="w-full rounded-xl border border-stone-300 bg-[#FFFBF7] px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 transition-colors focus:border-rose-500 focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="client-business" className="mb-1.5 block text-xs font-semibold text-stone-700">
-                    Negocio o proyecto <span className="font-normal text-stone-400">(opcional)</span>
-                  </label>
-                  <input
-                    id="client-business"
-                    type="text"
-                    value={business}
-                    onChange={(e) => setBusiness(e.target.value)}
-                    placeholder="Ej. Distribuidora El Sol"
-                    className="w-full rounded-xl border border-stone-300 bg-[#FFFBF7] px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 transition-colors focus:border-rose-500 focus:bg-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Detalle libre */}
+            {/* Paso 2 */}
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="client-details" className="mb-1.5 block text-xs font-semibold text-stone-700">
-                  3. Cuéntame brevemente qué necesitas
+                <label
+                  htmlFor="contact-name"
+                  className="block text-xs font-bold uppercase tracking-wider text-stone-700"
+                >
+                  2. Tu nombre
                 </label>
-                <textarea
-                  id="client-details"
-                  rows={3}
-                  value={details}
-                  onChange={(e) => setDetails(e.target.value)}
-                  placeholder={selectedService.placeholder}
-                  className="w-full resize-none rounded-xl border border-stone-300 bg-[#FFFBF7] px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 transition-colors focus:border-rose-500 focus:bg-white focus:outline-none"
+                <input
+                  ref={nameInputRef}
+                  id="contact-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (nameHint) setNameHint(false);
+                  }}
+                  placeholder="Ej. Carlos Mendoza"
+                  className={`mt-2 w-full rounded-xl border bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 ${
+                    nameHint
+                      ? 'border-rose-400 focus:ring-rose-200'
+                      : 'border-stone-200 focus:border-rose-500 focus:ring-rose-100'
+                  }`}
+                />
+                {nameHint && (
+                  <p className="mt-1.5 text-[11px] font-medium text-rose-600">
+                    Escribe tu nombre para saludarte mejor (o pulsa Enviar de nuevo para continuar).
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-company"
+                  className="block text-xs font-bold uppercase tracking-wider text-stone-700"
+                >
+                  Negocio o empresa{' '}
+                  <span className="font-normal lowercase text-stone-400">
+                    (opcional)
+                  </span>
+                </label>
+                <input
+                  id="contact-company"
+                  type="text"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  placeholder="Ej. Distribuidora El Sol"
+                  className="mt-2 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-rose-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100"
                 />
               </div>
             </div>
-          </motion.div>
 
-          {/* Columna Derecha: Vista previa en vivo de la plantilla de mensaje */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ type: 'spring', stiffness: 250, damping: 24, delay: 0.1 }}
-            className="lg:col-span-5 lg:sticky lg:top-24"
-          >
-            <div className="rounded-2xl border border-orange-200 bg-[#FFF4EC] p-6 sm:p-7">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-900">
-                  <Sparkles size={14} className="text-rose-500" />
+            {/* Paso 3 */}
+            <div className="mt-6">
+              <label
+                htmlFor="contact-details"
+                className="block text-xs font-bold uppercase tracking-wider text-stone-700"
+              >
+                3. Cuéntame brevemente qué necesitas
+              </label>
+              <textarea
+                id="contact-details"
+                rows={3}
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder="Ej. Necesitamos ordenar el registro de pedidos, controlar inventario y evitar errores al cerrar caja..."
+                className="mt-2 w-full resize-none rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm leading-relaxed text-stone-900 placeholder:text-stone-400 focus:border-rose-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100"
+              />
+
+              {/* Chips de ideas rápidas */}
+              <div className="mt-3">
+                <p className="text-[11px] font-medium text-stone-400">
+                  Ideas rápidas para agregar con un clic:
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {QUICK_IDEA_CHIPS.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => handleAddChip(chip)}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ${button3D.chip}`}
+                    >
+                      <Plus className="h-3 w-3 text-rose-500" />
+                      <span>{chip}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Columna derecha: Vista previa en tiempo real */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24">
+            <div
+              className={`rounded-2xl border p-6 transition-all duration-300 ${
+                highlightPreview
+                  ? 'border-rose-400 bg-rose-50/70 shadow-md ring-2 ring-rose-200/70'
+                  : 'border-rose-200/70 bg-rose-50/40'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-700">
+                  <Sparkles className="h-3.5 w-3.5" />
                   Vista previa del mensaje
                 </span>
-                <span className="font-mono text-[11px] text-stone-500">Listo para enviar</span>
+                <span className="text-[11px] font-medium text-stone-500">
+                  Listo para enviar
+                </span>
               </div>
 
-              {/* Burbuja de mensaje estilo chat */}
-              <div className="mb-6 rounded-2xl rounded-tl-sm border border-orange-200/80 bg-white p-4 text-sm leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] text-stone-800 shadow-sm">
+              <div className="mt-4 whitespace-pre-line [overflow-wrap:anywhere] rounded-xl border border-stone-200/80 bg-white p-4 text-sm leading-relaxed text-stone-700 shadow-2xs">
                 {generatedMessage}
               </div>
 
-              <div className="flex flex-col gap-3">
-                <motion.a
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-5 py-3.5 text-sm font-semibold text-white shadow-sm shadow-rose-500/20 transition-colors hover:bg-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4EC]"
+              <div className="mt-5 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={handleSendWhatsApp}
+                  className={`flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold ${button3D.primary}`}
                 >
-                  <MessageCircle size={18} />
-                  Enviar mensaje por WhatsApp
-                  <ArrowUpRight size={16} />
-                </motion.a>
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Enviar mensaje por WhatsApp</span>
+                </button>
 
                 <button
                   type="button"
                   onClick={handleCopyMessage}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                  className={`flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold ${button3D.secondary}`}
                 >
                   {copyStatus === 'copied' ? (
                     <>
-                      <Check size={14} className="text-emerald-600" />
-                      Mensaje copiado al portapapeles
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <span className="text-emerald-700">
+                        Mensaje copiado al portapapeles
+                      </span>
                     </>
                   ) : (
                     <>
-                      <Copy size={14} />
-                      Copiar texto del mensaje
+                      <Copy className="h-3.5 w-3.5 text-stone-400" />
+                      <span>Copiar texto del mensaje</span>
                     </>
                   )}
                 </button>
 
-                <div aria-live="polite" className="min-h-4 text-center text-xs">
+                <div aria-live="polite" className="min-h-4 text-center text-[11px]">
                   {copyStatus === 'error' && (
                     <span className="text-rose-700">
                       No se pudo copiar automáticamente; selecciona y copia el texto de arriba.
                     </span>
                   )}
                 </div>
+              </div>
 
-                <div className="flex items-center justify-center border-t border-orange-200/70 pt-3 text-xs text-stone-600">
-                  <a
-                    href={`tel:+${WHATSAPP_NUMBER}`}
-                    className="inline-flex items-center gap-1.5 font-mono font-medium transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-                  >
-                    <Phone size={13} />
-                    Llamar directo: {CONTACT_PHONE_DISPLAY}
-                  </a>
-                </div>
+              <div className="mt-3 flex items-center justify-center gap-2 border-t border-rose-200/60 pt-4 text-xs text-stone-600">
+                <Phone className="h-3.5 w-3.5 text-rose-600" />
+                <span>O escríbenos directo al</span>
+                <a
+                  href={`https://wa.me/${WHATSAPP_PHONE}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-stone-900 underline decoration-rose-300 underline-offset-2 hover:text-rose-600"
+                >
+                  {WHATSAPP_DISPLAY}
+                </a>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
   );
-};
+}

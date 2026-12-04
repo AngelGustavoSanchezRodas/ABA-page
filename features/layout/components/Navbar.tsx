@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { TripleALogo } from '@/shared/components/branding/TripleALogo';
+import { button3D } from '@/lib/buttonStyles';
 
 const navLinks = [
   { label: 'Servicios', href: '#services' },
@@ -55,7 +56,7 @@ export const Navbar = () => {
         <div className="hidden md:flex">
           <Link
             href="#contact"
-            className={`inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-600 ${focusRingClass}`}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold ${button3D.primary}`}
           >
             Cotizar proyecto
             <ArrowUpRight size={14} />
@@ -69,7 +70,7 @@ export const Navbar = () => {
           aria-expanded={open}
           aria-controls="mobile-nav-menu"
           aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-          className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-[#FFF4EC] md:hidden ${focusRingClass}`}
+          className={`inline-flex h-11 w-11 items-center justify-center rounded-xl md:hidden ${button3D.secondary}`}
         >
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -95,7 +96,7 @@ export const Navbar = () => {
             <Link
               href="#contact"
               onClick={() => setOpen(false)}
-              className={`mt-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-600 ${focusRingClass}`}
+              className={`mt-2 inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold ${button3D.primary}`}
             >
               Cotizar proyecto
               <ArrowUpRight size={15} />

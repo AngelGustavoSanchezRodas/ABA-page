@@ -3,6 +3,7 @@ import { Outfit, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import { SmoothScrollProvider } from '@/shared/components/SmoothScrollProvider';
 import { Navbar } from '@/features/layout/components/Navbar';
 import { Footer } from '@/features/layout/components/Footer';
+import { FloatingContact } from '@/features/layout/components/FloatingContact';
 import './globals.css';
 
 const outfit = Outfit({
@@ -50,6 +51,7 @@ export default function RootLayout({
         <Navbar />
         {children}
         <Footer />
+        <FloatingContact />
       </body>
     </html>
   );

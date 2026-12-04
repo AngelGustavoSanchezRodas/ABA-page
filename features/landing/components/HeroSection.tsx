@@ -1,206 +1,263 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Check, Terminal, FileSpreadsheet, Layers, Sparkles } from 'lucide-react';
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  FileSpreadsheet,
+  FileText,
+  Globe,
+  Sparkles,
+} from 'lucide-react';
+import {
+  dispatchServiceSelection,
+  type ServiceOptionId,
+} from '@/lib/serviceSelection';
+import { smoothScrollToSection } from '@/lib/smoothScroll';
+import { button3D } from '@/lib/buttonStyles';
 
-const previewTabs = [
+interface HeroTab {
+  id: ServiceOptionId;
+  tabLabel: string;
+  badge: string;
+  title: string;
+  description: string;
+  deliveryTime: string;
+  idealFor: string;
+  resultMetric: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const HERO_TABS: HeroTab[] = [
   {
-    id: 'web',
-    label: 'Web & POS',
-    icon: Terminal,
-    accentBg: 'bg-rose-100 text-rose-600',
-    title: 'Plataforma Web a Medida',
-    subtitle: 'Para negocios que necesitan centralizar pedidos, clientes o ventas.',
-    items: [
-      { label: 'Acceso', value: 'Desde navegador o celular' },
-      { label: 'Datos', value: 'Respaldados y ordenados en un solo lugar' },
-      { label: 'Uso', value: 'Interfaz pensada para tu equipo sin curvas largas' },
-    ],
+    id: 'web-pos',
+    tabLabel: 'Web & POS',
+    badge: 'Plataforma a medida',
+    title: 'Plataforma Web o Punto de Venta',
+    description:
+      'Controla ventas, inventario, clientes y reportes desde cualquier dispositivo con reglas hechas para tu negocio.',
+    deliveryTime: '2 a 4 semanas',
+    idealFor: 'Negocios en crecimiento y comercios',
+    resultMetric: 'Cero cierres de caja manuales',
+    icon: Globe,
   },
   {
     id: 'excel',
-    label: 'Excel',
+    tabLabel: 'Excel',
+    badge: 'Sistema operativo en Excel',
+    title: 'Control Operativo Automatizado',
+    description:
+      'Hojas de cálculo blindadas con tableros automáticos, alertas de stock y flujos claros para tu equipo.',
+    deliveryTime: '3 a 7 días hábiles',
+    idealFor: 'Equipos que ya trabajan con hojas de cálculo',
+    resultMetric: 'Reportes listos en 1 clic',
     icon: FileSpreadsheet,
-    accentBg: 'bg-orange-100 text-orange-600',
-    title: 'Sistemas Operativos en Excel',
-    subtitle: 'Para llevar control diario de inventario, caja y movimientos sin enredos.',
-    items: [
-      { label: 'Fórmulas', value: 'Automatizadas y protegidas contra borrados' },
-      { label: 'Reportes', value: 'Resúmenes visuales listos al registrar datos' },
-      { label: 'Entrega', value: 'Archivo listo para usar en tu computadora' },
-    ],
   },
   {
-    id: 'docs',
-    label: 'Plantillas',
-    icon: Layers,
-    accentBg: 'bg-amber-100 text-amber-700',
-    title: 'Documentos y Formatos',
-    subtitle: 'Para estandarizar cotizaciones, recibos y procesos internos.',
-    items: [
-      { label: 'Diseño', value: 'Alineado a la identidad visual de tu marca' },
-      { label: 'Estructura', value: 'Campos claros para llenar rápido sin errores' },
-      { label: 'Formato', value: 'Editables y listos para exportar a PDF' },
-    ],
+    id: 'plantillas',
+    tabLabel: 'Plantillas',
+    badge: 'Documentación corporativa',
+    title: 'Cotizadores y Formatos Listos',
+    description:
+      'Propuestas comerciales, manuales y formatos estandarizados para proyectar orden y profesionalismo.',
+    deliveryTime: '2 a 4 días hábiles',
+    idealFor: 'Ventas, servicios y administración',
+    resultMetric: 'Cotizaciones en menos de 3 min',
+    icon: FileText,
   },
 ];
 
-const springSmooth = {
-  type: 'spring' as const,
-  stiffness: 260,
-  damping: 24,
-};
+const AUTO_ROTATE_MS = 4800;
 
-export const HeroSection = () => {
-  const [activeTab, setActiveTab] = useState(previewTabs[0]);
+export function HeroSection() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % HERO_TABS.length);
+    }, AUTO_ROTATE_MS);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  const activeTab = HERO_TABS[activeIndex];
   const ActiveIcon = activeTab.icon;
+
+  const handleSelectAndScroll = (serviceId: ServiceOptionId) => {
+    dispatchServiceSelection({ serviceId });
+    smoothScrollToSection('#contact');
+  };
 
   return (
     <section
       id="home"
-      className="relative overflow-hidden border-b border-stone-200/80 bg-[#FFFBF7] pt-28 pb-20 sm:pt-36 sm:pb-24 lg:pt-44 lg:pb-32"
+      className="relative overflow-hidden bg-[#FFFBF9] pt-28 pb-20 md:pt-36 md:pb-28"
     >
-      {/* Brillo ambiental suave en melocotón y rosa */}
-      <motion.div
+      {/* Resplandor ambiental cálido muy sutil */}
+      <div
         aria-hidden="true"
-        animate={{ scale: [1, 1.05, 1], opacity: [0.45, 0.6, 0.45] }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -top-28 right-0 h-[440px] w-[540px] rounded-full bg-gradient-to-bl from-rose-200/50 via-orange-200/45 to-transparent blur-3xl"
+        className="pointer-events-none absolute -top-32 right-0 h-[460px] w-[460px] rounded-full bg-rose-100/60 blur-3xl"
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
-          {/* Columna Izquierda */}
-          <motion.div
-            className="text-left lg:col-span-7"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={springSmooth}
-          >
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50/90 px-3.5 py-1 text-xs font-semibold text-orange-800">
-              <Sparkles size={13} className="text-rose-500" />
-              Triple A Estudio · Software y Automatización
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-12 lg:gap-10">
+        {/* Columna izquierda: Propuesta de valor */}
+        <div className="lg:col-span-7">
+          <p className="mb-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-rose-600">
+            <Sparkles className="h-3.5 w-3.5 text-rose-500" />
+            <span>Tecnología práctica para empresas y emprendedores</span>
+          </p>
+
+          <h1 className="text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
+            Construimos el software, las plataformas y las plantillas que ordenan tu operación.
+          </h1>
+
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
+            Reemplazamos tareas repetitivas y archivos desordenados por herramientas prácticas que tu equipo entiende y aprovecha desde el primer día.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <button
+              type="button"
+              onClick={() => handleSelectAndScroll(activeTab.id)}
+              className={`inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold ${button3D.primary}`}
+            >
+              <span>Armar mi consulta</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+
+            <a
+              href="#services"
+              className={`inline-flex items-center justify-center rounded-xl px-6 py-3.5 text-sm font-semibold ${button3D.secondary}`}
+            >
+              Explorar soluciones
+            </a>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-stone-200/80 pt-6 text-xs font-medium text-stone-500">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-rose-500" />
+              Hecho a la medida de tu flujo real
             </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-rose-500" />
+              Propiedad total sin rentas forzadas
+            </span>
+          </div>
+        </div>
 
-            <h1 className="mb-6 text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl lg:text-[3.45rem] lg:leading-[1.09]">
-              Construimos el software, las plataformas y las plantillas que ordenan tu operación.
-            </h1>
-
-            <p className="mb-9 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
-              Reemplazamos tareas repetitivas y archivos desordenados por herramientas prácticas que tu equipo entiende y aprovecha desde el primer día.
-            </p>
-
-            <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center">
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={springSmooth}>
-                <Link
-                  href="#contact"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 px-6 py-3.5 text-sm font-semibold text-white shadow-sm shadow-rose-500/20 transition-colors hover:bg-rose-600 sm:w-auto"
-                >
-                  Armar mi consulta
-                  <ArrowRight size={16} />
-                </Link>
-              </motion.div>
-
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={springSmooth}>
-                <Link
-                  href="#services"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-6 py-3.5 text-sm font-semibold text-stone-800 transition-colors hover:border-orange-300 hover:bg-orange-50/60 sm:w-auto"
-                >
-                  Explorar soluciones
-                </Link>
-              </motion.div>
-            </div>
-
-            <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-stone-200 pt-6 text-xs font-medium text-stone-600 sm:text-sm">
-              <span className="inline-flex items-center gap-2">
-                <Check size={16} className="text-rose-500" />
-                Hecho a la medida de tu flujo real
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Check size={16} className="text-orange-500" />
-                Propiedad total de tus archivos y código
-              </span>
-            </div>
-          </motion.div>
-
-          {/* Columna Derecha: Explorador Interactivo */}
-          <motion.div
-            className="lg:col-span-5"
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ ...springSmooth, delay: 0.1 }}
-          >
-            <div className="overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-xl shadow-orange-950/[0.05]">
-              {/* Pestañas interactivas */}
-              <div className="flex items-center justify-between gap-1 border-b border-orange-100 bg-[#FFF4EC] p-2">
-                {previewTabs.map((tab) => {
-                  const isSelected = tab.id === activeTab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab)}
-                      className={`relative flex-1 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                        isSelected ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800'
-                      }`}
-                    >
-                      {isSelected && (
-                        <motion.span
-                          layoutId="hero-preview-pill"
-                          transition={springSmooth}
-                          className="absolute inset-0 rounded-xl bg-white shadow-sm"
-                        />
-                      )}
-                      <span className="relative z-10">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Contenido animado */}
-              <div className="p-6">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeTab.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22, ease: 'easeOut' }}
+        {/* Columna derecha: Tarjeta interactiva con auto-avance */}
+        <div
+          className="lg:col-span-5"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          <div className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_20px_50px_-20px_rgba(28,25,23,0.12)]">
+            {/* Selector de pestañas */}
+            <div
+              role="tablist"
+              aria-label="Soluciones principales"
+              className="grid grid-cols-3 gap-1.5 border-b border-stone-100 bg-stone-100/80 p-1.5"
+            >
+              {HERO_TABS.map((tab, index) => {
+                const isSelected = index === activeIndex;
+                return (
+                  <button
+                    key={tab.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      setActiveIndex(index);
+                      setIsPaused(true);
+                    }}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-150 ${
+                      isSelected
+                        ? 'border border-stone-200/90 bg-white text-stone-900 shadow-[0_2px_0_0_#e7e5e4]'
+                        : 'border border-transparent text-stone-500 hover:text-stone-800 active:translate-y-px'
+                    }`}
                   >
-                    <div className="mb-4 flex items-center gap-3">
-                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${activeTab.accentBg}`}>
-                        <ActiveIcon size={18} />
-                      </div>
-                      <div>
-                        <h2 className="text-base font-bold text-stone-900">{activeTab.title}</h2>
-                        <p className="text-xs text-stone-500">{activeTab.subtitle}</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2.5 rounded-xl border border-orange-100 bg-[#FFFBF7] p-4">
-                      {activeTab.items.map((row) => (
-                        <div
-                          key={row.label}
-                          className="flex items-start justify-between gap-4 border-b border-stone-200/60 pb-2.5 last:border-none last:pb-0"
-                        >
-                          <span className="font-mono text-xs font-medium text-stone-400">
-                            {row.label}
-                          </span>
-                          <span className="text-right text-xs font-medium text-stone-800">
-                            {row.value}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+                    {tab.tabLabel}
+                  </button>
+                );
+              })}
             </div>
-          </motion.div>
+
+            {/* Contenido de la pestaña activa */}
+            <div className="p-6">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
+                  <ActiveIcon className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-600">
+                    {activeTab.badge}
+                  </span>
+                  <h2 className="mt-0.5 text-base font-bold text-stone-900">
+                    {activeTab.title}
+                  </h2>
+                </div>
+              </div>
+
+              <p className="mt-3.5 text-sm leading-relaxed text-stone-600">
+                {activeTab.description}
+              </p>
+
+              <dl className="mt-5 space-y-2.5 rounded-xl bg-stone-50/90 p-4 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-stone-500">Tiempo estimado</dt>
+                  <dd className="font-semibold text-stone-900">
+                    {activeTab.deliveryTime}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-t border-stone-200/60 pt-2.5">
+                  <dt className="text-stone-500">Ideal para</dt>
+                  <dd className="text-right font-semibold text-stone-900">
+                    {activeTab.idealFor}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-t border-stone-200/60 pt-2.5">
+                  <dt className="text-stone-500">Impacto directo</dt>
+                  <dd className="font-semibold text-rose-600">
+                    {activeTab.resultMetric}
+                  </dd>
+                </div>
+              </dl>
+
+              <button
+                type="button"
+                onClick={() => handleSelectAndScroll(activeTab.id)}
+                className={`mt-5 flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold ${button3D.softRose}`}
+              >
+                <span>Cotizar {activeTab.tabLabel}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {/* Indicador visual de rotación */}
+            <div className="grid grid-cols-3 gap-1 bg-stone-100 px-6 pb-3 pt-1">
+              {HERO_TABS.map((tab, index) => (
+                <div
+                  key={tab.id}
+                  className="h-1 overflow-hidden rounded-full bg-stone-200"
+                >
+                  <div
+                    className={`h-full rounded-full bg-rose-500 transition-all duration-500 ${
+                      index === activeIndex
+                        ? 'w-full opacity-100'
+                        : index < activeIndex
+                          ? 'w-full opacity-35'
+                          : 'w-0 opacity-0'
+                    }`}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
-};
+}
