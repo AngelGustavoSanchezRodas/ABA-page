@@ -1,129 +1,64 @@
-import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { siteConfig, siteLinks } from '@/lib/config/site';
 import { TripleALogo } from '@/shared/components/branding/TripleALogo';
 
-interface IconProps {
-  size?: number;
-}
-
-const Facebook: React.FC<IconProps> = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-  </svg>
-);
-
-const Instagram: React.FC<IconProps> = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-  </svg>
-);
-
-const LinkedIn: React.FC<IconProps> = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect x="2" y="9" width="4" height="12" />
-    <circle cx="4" cy="4" r="2" />
-  </svg>
-);
-
-const navLinks = [
-  { label: 'Soluciones Web', href: '#soluciones-web' },
-  { label: 'Sistemas Excel', href: '#sistemas-excel' },
-  { label: 'Plantillas',     href: '#plantillas' },
-];
-
-const socialLinks = [
-  { icon: <Facebook size={18} />,  href: siteConfig.social.facebook,  label: 'Facebook'  },
-  { icon: <Instagram size={18} />, href: siteConfig.social.instagram, label: 'Instagram' },
-  { icon: <LinkedIn size={18} />,  href: siteConfig.social.linkedin,  label: 'LinkedIn'  },
-];
-
-export const Footer: React.FC = () => {
-  const currentYear = new Date().getFullYear();
-
+export const Footer = () => {
   return (
-    <footer className="bg-[#020617] text-slate-300 relative border-t border-white/10 mt-20">
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-[var(--color-brand-tech-blue)] via-[var(--color-brand-purple)] to-[var(--color-brand-orange)] opacity-50" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
-          <div className="space-y-4">
-            <TripleALogo className="h-10 w-auto" />
-            <p className="text-sm leading-relaxed text-slate-400 max-w-xs">
-              {siteConfig.description}
+    <footer className="border-t border-stone-200 bg-[#FFFBF7] py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
+          <div>
+            <TripleALogo />
+            <p className="mt-3 max-w-sm text-sm text-stone-600">
+              Software a medida, sistemas en Excel y plantillas corporativas para ordenar tu trabajo diario.
             </p>
           </div>
 
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
-              Navegación
-            </h4>
-            <ul className="space-y-3">
-              {navLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-slate-400 hover:text-white transition-colors duration-200 flex items-center gap-1 group"
-                  >
-                    <span className="w-0 group-hover:w-3 overflow-hidden transition-all duration-200 text-[var(--color-brand-tech-blue)]">›</span>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
-              Conecta con nosotros
-            </h4>
-            <a
-              href={siteLinks.phone}
-              className="block text-sm text-slate-400 hover:text-[var(--color-brand-tech-blue)] transition-colors mb-2"
+          <nav
+            aria-label="Navegación de pie de página"
+            className="flex flex-wrap gap-6 text-sm font-medium text-stone-600"
+          >
+            <Link
+              href="#services"
+              className="rounded-md transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
             >
-              Tel. {siteConfig.phone}
-            </a>
-            <a
-              href={siteLinks.mailto}
-              className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[var(--color-brand-tech-blue)] transition-colors mb-6 group"
+              Servicios
+            </Link>
+            <Link
+              href="#benefits"
+              className="rounded-md transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
             >
-              {siteConfig.email}
-              <ArrowUpRight
-                size={14}
-                className="opacity-0 group-hover:opacity-100 transition-opacity"
-              />
-            </a>
-            <nav aria-label="Redes sociales" className="flex items-center gap-3">
-              {socialLinks.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/5 hover:bg-[var(--color-brand-tech-blue)]/20 hover:text-[var(--color-brand-tech-blue)] text-slate-400 transition-all duration-200"
-                >
-                  {s.icon}
-                </a>
-              ))}
-            </nav>
-          </div>
+              Forma de trabajo
+            </Link>
+            <Link
+              href="#contact"
+              className="rounded-md transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            >
+              Contacto
+            </Link>
+          </nav>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <p>
-            © {currentYear}{' '}
-            <span className="text-white font-semibold">AAA Estudio</span>. Todos los derechos reservados.
-          </p>
-          <p className="flex items-center gap-1">
-            Hecho con
-            <span className="text-[var(--color-brand-tech-blue)] mx-1">♥</span>
-            en LatAm
-          </p>
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-stone-200/80 pt-6 text-xs text-stone-500 sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} Triple A Estudio · Guatemala</p>
+          <div className="flex flex-wrap items-center gap-4 font-mono">
+            <a
+              href="https://wa.me/50258463811"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            >
+              +502 5846 3811
+            </a>
+            <span aria-hidden="true" className="text-stone-300">
+              ·
+            </span>
+            <a
+              href="mailto:contacto@tripleaestudio.gua.gt"
+              className="transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            >
+              contacto@tripleaestudio.gua.gt
+            </a>
+          </div>
         </div>
       </div>
     </footer>

@@ -5,11 +5,11 @@ import { ContactSection } from '@/features/landing/components/ContactSection';
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
+    <main id="main-content" className="min-h-screen">
       <HeroSection />
       <ServicesSection />
       <BenefitsSection />
       <ContactSection />
-    </div>
+    </main>
   );
 }

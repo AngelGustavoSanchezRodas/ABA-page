@@ -2,78 +2,51 @@ import React from 'react';
 
 interface TripleALogoProps {
   className?: string;
-  showName?: boolean;
+  showText?: boolean;
 }
 
-export const TripleALogo: React.FC<TripleALogoProps> = ({ className, showName = true }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox={showName ? '0 0 250 70' : '0 0 120 120'}
-    className={className}
-    aria-label={showName ? 'AAA Estudio' : 'AAA'}
-    role="img"
-  >
-    <rect
-      x={showName ? 0 : 2}
-      y={showName ? 0 : 2}
-      width={showName ? 250 : 116}
-      height={showName ? 70 : 116}
-      rx={showName ? 0 : 24}
-      fill={showName ? 'transparent' : '#020617'}
-    />
-    <text
-      x={showName ? 4 : 60}
-      y={showName ? 48 : 72}
-      textAnchor={showName ? undefined : 'middle'}
-      fontFamily="Arial, Helvetica, sans-serif"
-      fontWeight="900"
-      fontSize={showName ? 52 : 48}
-      letterSpacing={showName ? '-2' : '-6'}
-      fill="#0ea5e9"
-    >
-      A
-    </text>
-    <text
-      x={showName ? 46 : 60}
-      y={showName ? 48 : 72}
-      textAnchor={showName ? undefined : 'middle'}
-      dx={showName ? undefined : 16}
-      fontFamily="Arial, Helvetica, sans-serif"
-      fontWeight="900"
-      fontSize={showName ? 52 : 48}
-      letterSpacing={showName ? '-2' : '-6'}
-      fill="#8b5cf6"
-    >
-      A
-    </text>
-    <text
-      x={showName ? 88 : 60}
-      y={showName ? 48 : 72}
-      textAnchor={showName ? undefined : 'middle'}
-      dx={showName ? undefined : 32}
-      fontFamily="Arial, Helvetica, sans-serif"
-      fontWeight="900"
-      fontSize={showName ? 52 : 48}
-      letterSpacing={showName ? '-2' : '-6'}
-      fill="#f97316"
-    >
-      A
-    </text>
-    {showName && (
-      <>
-        <line x1="130" y1="14" x2="130" y2="48" stroke="#64748b" strokeWidth="1.5" />
-        <text
-          x="138"
-          y="46"
-          fontFamily="Arial, Helvetica, sans-serif"
-          fontWeight="600"
-          fontSize="16"
-          letterSpacing="0.5"
-          fill="#ffffff"
-        >
-          Estudio
-        </text>
-      </>
-    )}
-  </svg>
-);
+export const TripleALogo: React.FC<TripleALogoProps> = ({
+  className = '',
+  showText = true,
+}) => {
+  return (
+    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+      {/* Isotipo AAA en degradado cálido coral -> melocotón */}
+      <svg
+        width="44"
+        height="26"
+        viewBox="0 0 88 52"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        {/* Primera A - Coral profundo */}
+        <path
+          d="M14.5 6H23.5L36 46H26.8L24.2 37H13.8L11.2 46H2L14.5 6ZM16 29.5H22L19 18.5L16 29.5Z"
+          fill="#E11D48"
+        />
+        {/* Segunda A - Rosa cálido */}
+        <path
+          d="M39.5 6H48.5L61 46H51.8L49.2 37H38.8L36.2 46H27L39.5 6ZM41 29.5H47L44 18.5L41 29.5Z"
+          fill="#FB7185"
+        />
+        {/* Tercera A - Melocotón vivo */}
+        <path
+          d="M64.5 6H73.5L86 46H76.8L74.2 37H63.8L61.2 46H52L64.5 6ZM66 29.5H72L69 18.5L66 29.5Z"
+          fill="#FB923C"
+        />
+      </svg>
+
+      {showText && (
+        <div className="flex flex-col leading-none">
+          <span className="text-sm font-bold tracking-tight text-stone-900">
+            Triple A
+          </span>
+          <span className="font-mono text-[10px] font-medium uppercase tracking-widest text-stone-500">
+            Estudio
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};

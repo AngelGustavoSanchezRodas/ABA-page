@@ -1,63 +1,32 @@
 import type { Metadata } from 'next';
-import { Lexend } from 'next/font/google';
-import './globals.css';
-
+import { Outfit, DM_Sans, JetBrains_Mono } from 'next/font/google';
+import { SmoothScrollProvider } from '@/shared/components/SmoothScrollProvider';
 import { Navbar } from '@/features/layout/components/Navbar';
 import { Footer } from '@/features/layout/components/Footer';
-import { FloatingContact } from '@/features/layout/components/FloatingContact';
-import { Analytics } from "@vercel/analytics/next";
-import { siteConfig, siteLinks } from '@/lib/config/site';
+import './globals.css';
 
-const lexend = Lexend({
+const outfit = Outfit({
   subsets: ['latin'],
-  variable: '--font-lexend',
+  variable: '--font-heading',
+  display: 'swap',
 });
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: siteConfig.name,
-  url: siteConfig.url,
-  description: siteConfig.description,
-  email: siteConfig.email,
-  telephone: siteLinks.phoneInternational,
-  areaServed: 'Guatemala',
-  availableLanguage: 'Spanish',
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: siteLinks.phoneInternational,
-    email: siteConfig.email,
-    contactType: 'customer service',
-    availableLanguage: 'Spanish',
-  },
-  sameAs: Object.values(siteConfig.social),
-};
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: siteConfig.title,
-  description: siteConfig.description,
-  alternates: {
-    canonical: '/',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  keywords: ['desarrollo web', 'software', 'sistemas excel', 'plantillas profesionales', 'automatización', 'productividad'],
-  openGraph: {
-    title: siteConfig.title,
-    description: siteConfig.description,
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    locale: siteConfig.locale,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: siteConfig.title,
-    description: siteConfig.description,
-  },
+  title: 'Triple A Estudio | Software a Medida, Sistemas en Excel y Plantillas',
+  description:
+    'Desarrollamos plataformas web, puntos de venta, sistemas administrativos en Excel y plantillas corporativas para ordenar la operación de tu negocio.',
 };
 
 export default function RootLayout({
@@ -66,22 +35,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="scroll-smooth">
-      <body className={`${lexend.variable} font-sans antialiased bg-[#0B1120] text-slate-300 selection:bg-cyan-500 selection:text-white flex flex-col min-h-screen`}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:p-4 focus:bg-slate-900 focus:text-[var(--color-brand-tech-blue)] focus:z-50 focus:font-bold">
+    <html
+      lang="es"
+      className={`${outfit.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="bg-[#FFFBF7] font-sans text-stone-900 antialiased selection:bg-rose-200 selection:text-rose-950">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-rose-500 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-md focus:outline-none"
+        >
           Saltar al contenido principal
         </a>
+        <SmoothScrollProvider />
         <Navbar />
-        <main id="main-content" className="flex-grow">
-          {children}
-        </main>
-        <FloatingContact />
+        {children}
         <Footer />
-        <Analytics />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="AAA Estudio">
-  <rect width="120" height="120" rx="24" fill="#020617" />
-  <text x="60" y="72" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="48" letter-spacing="-6">
-    <tspan fill="#0ea5e9">A</tspan><tspan fill="#8b5cf6">A</tspan><tspan fill="#f97316">A</tspan>
-  </text>
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="16" fill="#FFF4EC" />
+  <rect x="0.5" y="0.5" width="63" height="63" rx="15.5" stroke="#FED7AA" />
+  <path d="M12.5 18H18.5L26.5 46H20.5L18.8 39.8H12.2L10.5 46H4.5L12.5 18ZM13.6 34.8H17.4L15.5 27.5L13.6 34.8Z" fill="#E11D48" />
+  <path d="M29 18H35L43 46H37L35.3 39.8H28.7L27 46H21L29 18ZM30.1 34.8H33.9L32 27.5L30.1 34.8Z" fill="#FB7185" />
+  <path d="M45.5 18H51.5L59.5 46H53.5L51.8 39.8H45.2L43.5 46H37.5L45.5 18ZM46.6 34.8H50.4L48.5 27.5L46.6 34.8Z" fill="#FB923C" />
 </svg>

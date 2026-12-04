@@ -1,141 +1,258 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, CheckCircle, Mail, MessageCircle, Phone } from 'lucide-react';
-import { GlassCard } from '@/shared/components/ui/GlassCard';
-import { createContactMailto, siteConfig, siteLinks, type ContactFormData } from '@/lib/config/site';
+import { MessageCircle, Copy, Check, ArrowUpRight, Sparkles, Mail, Phone, RotateCcw } from 'lucide-react';
+import { SELECT_CONTACT_SERVICE_EVENT } from '@/lib/smoothScroll';
+
+const WHATSAPP_NUMBER = '50258463811';
+const CONTACT_PHONE_DISPLAY = '+502 5846 3811';
+const CONTACT_EMAIL = 'contacto@tripleaestudio.gua.gt';
+
+const serviceOptions = [
+  {
+    id: 'software-web',
+    label: 'Software / Plataforma Web',
+    placeholder: 'Ej. Necesito un sistema web para registrar pedidos y controlar inventario...',
+  },
+  {
+    id: 'sistema-excel',
+    label: 'Sistema en Excel',
+    placeholder: 'Ej. Quiero ordenar el control diario de ventas y caja en una hoja automatizada...',
+  },
+  {
+    id: 'plantillas',
+    label: 'Plantillas y Docs',
+    placeholder: 'Ej. Busco formatos profesionales para cotizaciones y reportes de mi negocio...',
+  },
+  {
+    id: 'orientacion',
+    label: 'Quiero recomendación',
+    placeholder: 'Cuéntame qué tarea te quita más tiempo hoy y vemos qué opción te conviene más...',
+  },
+];
 
 export const ContactSection = () => {
-  const [formData, setFormData] = useState<ContactFormData>({ name: '', email: '', project: '' });
-  const [status, setStatus] = useState<'idle' | 'success'>('idle');
+  const [selectedService, setSelectedService] = useState(serviceOptions[0]);
+  const [name, setName] = useState('');
+  const [business, setBusiness] = useState('');
+  const [details, setDetails] = useState('');
+  const [copied, setCopied] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    window.location.href = createContactMailto(formData);
-    setStatus('success');
-  };
+  useEffect(() => {
+    const selectServiceById = (serviceId: string | null) => {
+      if (!serviceId) return;
+      const matched = serviceOptions.find((option) => option.id === serviceId);
+      if (matched) {
+        setSelectedService(matched);
+      }
+    };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const syncFromHash = () => {
+      const [, query] = window.location.hash.split('?');
+      if (!query) return;
+      const params = new URLSearchParams(query);
+      selectServiceById(params.get('service'));
+    };
+
+    const handleSelectService = (event: Event) => {
+      const customEvent = event as CustomEvent<string>;
+      selectServiceById(customEvent.detail);
+    };
+
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    window.addEventListener(SELECT_CONTACT_SERVICE_EVENT, handleSelectService);
+
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener(SELECT_CONTACT_SERVICE_EVENT, handleSelectService);
+    };
+  }, []);
+
+  const generatedMessage = [
+    `Hola Triple A Estudio, soy ${name.trim() || '[Tu nombre]'}${
+      business.trim() ? ` de ${business.trim()}` : ''
+    }.`,
+    `Me interesa: *${selectedService.label}*.`,
+    details.trim()
+      ? `Lo que busco resolver: ${details.trim()}`
+      : 'Me gustaría conversar sobre lo que necesito para mi negocio.',
+  ].join('\n');
+
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    generatedMessage
+  )}`;
+
+  const handleCopyMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(generatedMessage);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Fallback silencioso si el navegador bloquea portapapeles
+    }
   };
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative py-24 lg:py-32 bg-transparent overflow-hidden">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <span className="inline-block text-xs font-bold uppercase tracking-widest text-brand-tech-blue bg-brand-tech-blue/20 border border-brand-tech-blue/30 px-4 py-1.5 rounded-full mb-4">
-            Empecemos
-          </span>
-          <h2 id="contact-title" className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-4">
-            Háblanos de tu <span className="text-brand-tech-blue">Proyecto</span>
-          </h2>
-          <p className="text-slate-400 text-lg">Déjame tus datos y te responderé en menos de 24 horas.</p>
-        </motion.div>
-
-        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] items-start">
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-white">Elige cómo contactarnos</h3>
-            <p className="text-sm leading-relaxed text-slate-400">
-            Cuéntame qué necesitas y encontraremos la mejor solución para tu negocio.
+    <section id="contact" className="bg-[#FFFBF7] py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+          {/* Columna Izquierda: Formulario constructor */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ type: 'spring', stiffness: 250, damping: 24 }}
+            className="lg:col-span-7"
+          >
+            <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-rose-600">
+              03 — Contacto directo
             </p>
-            <div className="space-y-3">
-              <a href={siteLinks.whatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm transition-colors hover:border-[#25D366]/50 hover:bg-[#25D366]/10">
-                <MessageCircle className="text-[#25D366]" size={21} />
-                <span><strong className="block text-white">WhatsApp</strong><span className="text-slate-400">Respuesta rápida</span></span>
-              </a>
-              <a href={siteLinks.phone} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm transition-colors hover:border-brand-tech-blue/50 hover:bg-brand-tech-blue/10">
-                <Phone className="text-brand-tech-blue" size={21} />
-                <span><strong className="block text-white">Llamar ahora</strong><span className="text-slate-400">{siteConfig.phone}</span></span>
-              </a>
-              <a href={siteLinks.mailto} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm transition-colors hover:border-brand-purple/50 hover:bg-brand-purple/10">
-                <Mail className="text-brand-purple" size={21} />
-                <span><strong className="block text-white">Correo electrónico</strong><span className="text-slate-400">{siteConfig.email}</span></span>
-              </a>
-            </div>
-          </div>
+            <h2 className="mb-4 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
+              Arma tu mensaje y platiquemos
+            </h2>
+            <p className="mb-8 max-w-xl text-base leading-relaxed text-stone-600">
+              Selecciona lo que necesitas, completa un par de datos y te llevamos directo al chat con el mensaje ya listo para que te responda personalmente.
+            </p>
 
-        <GlassCard className="p-8 sm:p-10 rounded-3xl border border-white/10 bg-[#0f172a]/80 backdrop-blur-xl shadow-2xl">
-          {status === 'success' ? (
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="flex flex-col items-center justify-center text-center py-10"
-              aria-live="polite"
-            >
-              <div className="w-20 h-20 bg-emerald-500/20 text-emerald-500 rounded-full flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/20">
-                <CheckCircle size={40} />
+            <div className="space-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+              {/* Selector animado de servicio */}
+              <div>
+                <label className="mb-2.5 block text-xs font-semibold uppercase tracking-wider text-stone-500">
+                  1. ¿Qué te gustaría construir?
+                </label>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {serviceOptions.map((option) => {
+                    const isActive = option.id === selectedService.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setSelectedService(option)}
+                        className={`relative rounded-xl border px-4 py-3 text-left text-xs font-semibold transition-colors ${
+                          isActive
+                            ? 'border-rose-300 text-rose-950'
+                            : 'border-stone-200 bg-[#FFFBF7] text-stone-600 hover:border-orange-300 hover:text-stone-900'
+                        }`}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="contact-service-pill"
+                            transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+                            className="absolute inset-0 rounded-xl bg-rose-50"
+                          />
+                        )}
+                        <span className="relative z-10">{option.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <h3 className="text-2xl font-bold text-white mb-2">¡Mensaje preparado!</h3>
-              <p className="text-slate-400 mb-8 max-w-sm">Abrimos tu cliente de correo con los datos listos. Revisa el mensaje y confirma el envío.</p>
-              <button 
-                onClick={() => { setStatus('idle'); setFormData({ name: '', email: '', project: '' }); }}
-                className="px-6 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-white font-medium transition-all"
-              >
-                Enviar otro mensaje
-              </button>
-            </motion.div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium text-slate-300 ml-1">Nombre Completo</label>
+
+              {/* Nombre y Negocio */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="client-name" className="mb-1.5 block text-xs font-semibold text-stone-700">
+                    2. Tu nombre
+                  </label>
                   <input
+                    id="client-name"
                     type="text"
-                    id="name"
-                    name="name"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    autoComplete="name"
-                    className="w-full bg-[#1e293b]/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-tech-blue focus:border-transparent transition-all shadow-inner"
-                    placeholder="Ej. Juan Pérez"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ej. Andrea Morales"
+                    className="w-full rounded-xl border border-stone-300 bg-[#FFFBF7] px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 transition-colors focus:border-rose-500 focus:bg-white focus:outline-none"
                   />
                 </div>
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium text-slate-300 ml-1">Correo Electrónico</label>
+                <div>
+                  <label htmlFor="client-business" className="mb-1.5 block text-xs font-semibold text-stone-700">
+                    Negocio o proyecto <span className="font-normal text-stone-400">(opcional)</span>
+                  </label>
                   <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    autoComplete="email"
-                    className="w-full bg-[#1e293b]/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-tech-blue focus:border-transparent transition-all shadow-inner"
-                    placeholder="tucorreo@empresa.com"
+                    id="client-business"
+                    type="text"
+                    value={business}
+                    onChange={(e) => setBusiness(e.target.value)}
+                    placeholder="Ej. Distribuidora El Sol"
+                    className="w-full rounded-xl border border-stone-300 bg-[#FFFBF7] px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 transition-colors focus:border-rose-500 focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="project" className="text-sm font-medium text-slate-300 ml-1">Detalles del Proyecto</label>
+              {/* Detalle libre */}
+              <div>
+                <label htmlFor="client-details" className="mb-1.5 block text-xs font-semibold text-stone-700">
+                  3. Cuéntame brevemente qué necesitas
+                </label>
                 <textarea
-                  id="project"
-                  name="project"
-                  required
-                  rows={4}
-                  value={formData.project}
-                  onChange={handleChange}
-                  className="w-full bg-[#1e293b]/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-tech-blue focus:border-transparent transition-all resize-none shadow-inner"
-                  placeholder="Cuéntanos brevemente qué necesitas automatizar o desarrollar..."
+                  id="client-details"
+                  rows={3}
+                  value={details}
+                  onChange={(e) => setDetails(e.target.value)}
+                  placeholder={selectedService.placeholder}
+                  className="w-full resize-none rounded-xl border border-stone-300 bg-[#FFFBF7] px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 transition-colors focus:border-rose-500 focus:bg-white focus:outline-none"
                 />
               </div>
+            </div>
+          </motion.div>
 
-              <button
-                type="submit"
-                className="w-full bg-brand-tech-blue hover:bg-brand-tech-blue/90 text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-lg shadow-brand-tech-blue/20 flex items-center justify-center gap-2 group"
-              >
-                Preparar Mensaje <Send size={18} className="group-hover:translate-x-1 transition-transform" />
-              </button>
-            </form>
-          )}
-        </GlassCard>
+          {/* Columna Derecha: Vista previa en vivo de la plantilla de mensaje */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ type: 'spring', stiffness: 250, damping: 24, delay: 0.1 }}
+            className="lg:col-span-5 lg:sticky lg:top-24"
+          >
+            <div className="rounded-2xl border border-orange-200 bg-[#FFF4EC] p-6 sm:p-7">
+              <div className="mb-4 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-900">
+                  <Sparkles size={14} className="text-rose-500" />
+                  Vista previa del mensaje
+                </span>
+                <span className="font-mono text-[11px] text-stone-500">Listo para enviar</span>
+              </div>
+
+              {/* Burbuja de mensaje estilo chat */}
+              <div className="mb-6 rounded-2xl rounded-tl-sm border border-orange-200/80 bg-white p-4 text-sm leading-relaxed whitespace-pre-line text-stone-800 shadow-sm">
+                {generatedMessage}
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <motion.a
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-5 py-3.5 text-sm font-semibold text-white shadow-sm shadow-rose-500/20 transition-colors hover:bg-rose-600"
+                >
+                  <MessageCircle size={18} />
+                  Enviar mensaje por WhatsApp
+                  <ArrowUpRight size={16} />
+                </motion.a>
+
+                <button
+                  type="button"
+                  onClick={handleCopyMessage}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-stone-900"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={14} className="text-emerald-600" />
+                      Mensaje copiado al portapapeles
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} />
+                      Copiar texto del mensaje
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
