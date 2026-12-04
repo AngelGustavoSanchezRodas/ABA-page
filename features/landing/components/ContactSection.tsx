@@ -281,7 +281,7 @@ export const ContactSection = () => {
               </div>
 
               {/* Burbuja de mensaje estilo chat */}
-              <div className="mb-6 rounded-2xl rounded-tl-sm border border-orange-200/80 bg-white p-4 text-sm leading-relaxed whitespace-pre-line text-stone-800 shadow-sm">
+              <div className="mb-6 rounded-2xl rounded-tl-sm border border-orange-200/80 bg-white p-4 text-sm leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] text-stone-800 shadow-sm">
                 {generatedMessage}
               </div>
 

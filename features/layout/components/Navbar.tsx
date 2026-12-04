@@ -69,7 +69,7 @@ export const Navbar = () => {
           aria-expanded={open}
           aria-controls="mobile-nav-menu"
           aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-          className={`inline-flex items-center justify-center rounded-lg border border-stone-200 bg-white p-2 text-stone-700 hover:bg-[#FFF4EC] md:hidden ${focusRingClass}`}
+          className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-[#FFF4EC] md:hidden ${focusRingClass}`}
         >
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -79,15 +79,15 @@ export const Navbar = () => {
       {open && (
         <div
           id="mobile-nav-menu"
-          className="border-b border-stone-200 bg-white px-4 py-5 md:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-stone-200 bg-white px-4 py-5 md:hidden"
         >
-          <nav aria-label="Navegación móvil" className="flex flex-col space-y-3">
+          <nav aria-label="Navegación móvil" className="flex flex-col space-y-2">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`rounded-md px-2 py-1.5 text-sm font-medium text-stone-700 hover:bg-[#FFF4EC] hover:text-stone-900 ${focusRingClass}`}
+                className={`rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 hover:bg-[#FFF4EC] hover:text-stone-900 ${focusRingClass}`}
               >
                 {item.label}
               </Link>
