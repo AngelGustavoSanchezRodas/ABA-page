@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -72,9 +72,11 @@ const AUTO_ROTATE_MS = 4800;
 export function HeroSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     if (isPaused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % HERO_TABS.length);
@@ -91,9 +93,32 @@ export function HeroSection() {
     smoothScrollToSection('#contact');
   };
 
+  const handleTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') {
+      nextIndex = (index + 1) % HERO_TABS.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + HERO_TABS.length) % HERO_TABS.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = HERO_TABS.length - 1;
+    }
+
+    if (nextIndex === null) return;
+    event.preventDefault();
+    setActiveIndex(nextIndex);
+    setIsPaused(true);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
   return (
     <section
       id="home"
+      aria-labelledby="hero-heading"
       className="relative overflow-hidden bg-[#FFFBF9] pt-28 pb-20 md:pt-36 md:pb-28"
     >
       {/* Resplandor ambiental cálido muy sutil */}
@@ -110,7 +135,10 @@ export function HeroSection() {
             <span>Tecnología práctica para empresas y emprendedores</span>
           </p>
 
-          <h1 className="text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
+          <h1
+            id="hero-heading"
+            className="text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]"
+          >
             Construimos el software, las plataformas y las plantillas que ordenan tu operación.
           </h1>
 
@@ -153,6 +181,12 @@ export function HeroSection() {
           className="lg:col-span-5"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
+          onFocus={() => setIsPaused(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setIsPaused(false);
+            }
+          }}
         >
           <div className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_20px_50px_-20px_rgba(28,25,23,0.12)]">
             {/* Selector de pestañas */}
@@ -166,14 +200,21 @@ export function HeroSection() {
                 return (
                   <button
                     key={tab.id}
+                    ref={(el) => {
+                      tabRefs.current[index] = el;
+                    }}
+                    id={`hero-tab-${tab.id}`}
                     role="tab"
                     type="button"
                     aria-selected={isSelected}
+                    aria-controls={`hero-tabpanel-${tab.id}`}
+                    tabIndex={isSelected ? 0 : -1}
+                    onKeyDown={(e) => handleTabKeyDown(e, index)}
                     onClick={() => {
                       setActiveIndex(index);
                       setIsPaused(true);
                     }}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-150 ${
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 ${
                       isSelected
                         ? 'border border-stone-200/90 bg-white text-stone-900 shadow-[0_2px_0_0_#e7e5e4]'
                         : 'border border-transparent text-stone-500 hover:text-stone-800 active:translate-y-px'
@@ -186,7 +227,13 @@ export function HeroSection() {
             </div>
 
             {/* Contenido de la pestaña activa */}
-            <div className="p-6">
+            <div
+              id={`hero-tabpanel-${activeTab.id}`}
+              role="tabpanel"
+              aria-labelledby={`hero-tab-${activeTab.id}`}
+              tabIndex={0}
+              className="p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+            >
               <div className="flex items-start gap-3.5">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
                   <ActiveIcon className="h-5 w-5" />
@@ -195,9 +242,9 @@ export function HeroSection() {
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-600">
                     {activeTab.badge}
                   </span>
-                  <h2 className="mt-0.5 text-base font-bold text-stone-900">
+                  <p className="mt-0.5 text-base font-bold text-stone-900">
                     {activeTab.title}
-                  </h2>
+                  </p>
                 </div>
               </div>
 

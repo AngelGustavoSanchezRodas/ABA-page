@@ -4,6 +4,7 @@ import { SmoothScrollProvider } from '@/shared/components/SmoothScrollProvider';
 import { Navbar } from '@/features/layout/components/Navbar';
 import { Footer } from '@/features/layout/components/Footer';
 import { FloatingContact } from '@/features/layout/components/FloatingContact';
+import { siteConfig } from '@/lib/config/site';
 import './globals.css';
 
 const outfit = Outfit({
@@ -25,9 +26,52 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Triple A Estudio | Software a Medida, Sistemas en Excel y Plantillas',
-  description:
-    'Desarrollamos plataformas web, puntos de venta, sistemas administrativos en Excel y plantillas corporativas para ordenar la operación de tu negocio.',
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: siteConfig.title,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  keywords: [
+    'software a medida Guatemala',
+    'desarrollo web Guatemala',
+    'puntos de venta POS',
+    'sistemas en Excel',
+    'automatización de procesos',
+    'plantillas corporativas',
+    'Triple A Estudio',
+  ],
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: siteConfig.locale,
+    url: '/',
+    siteName: siteConfig.name,
+    title: siteConfig.title,
+    description: siteConfig.description,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: siteConfig.title,
+    description: siteConfig.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
+  },
 };
 
 export default function RootLayout({

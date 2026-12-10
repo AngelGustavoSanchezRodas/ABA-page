@@ -84,6 +84,7 @@ export function ServicesSection() {
   return (
     <section
       id="services"
+      aria-labelledby="services-heading"
       className="border-t border-stone-200/70 bg-white py-20 md:py-28"
     >
       <div className="mx-auto max-w-6xl px-6">
@@ -93,7 +94,10 @@ export function ServicesSection() {
             <span className="text-xs font-bold uppercase tracking-widest text-rose-600">
               01 · Qué construimos
             </span>
-            <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
+            <h2
+              id="services-heading"
+              className="mt-2.5 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl"
+            >
               Soluciones técnicas según la etapa de tu empresa
             </h2>
           </div>
@@ -107,6 +111,7 @@ export function ServicesSection() {
           {SERVICES.map((service) => (
             <article
               key={service.id}
+              aria-labelledby={`service-title-${service.id}`}
               className={`group grid gap-6 rounded-2xl px-4 py-9 transition-colors sm:px-6 lg:grid-cols-12 lg:gap-8 ${
                 service.featured
                   ? 'bg-rose-50/35 hover:bg-rose-50/60'
@@ -138,7 +143,10 @@ export function ServicesSection() {
 
               {/* Columna 2: Título y descripción */}
               <div className="lg:col-span-5">
-                <h3 className="text-xl font-bold text-stone-900">
+                <h3
+                  id={`service-title-${service.id}`}
+                  className="text-xl font-bold text-stone-900"
+                >
                   {service.title}
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-stone-600">

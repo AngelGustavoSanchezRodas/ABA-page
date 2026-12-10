@@ -187,6 +187,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
+      aria-labelledby="contact-heading"
       className="border-t border-stone-200/80 bg-[#FFFBF9] py-20 md:py-28"
     >
       <div className="mx-auto max-w-6xl px-6">
@@ -194,7 +195,10 @@ export function ContactSection() {
           <span className="text-xs font-bold uppercase tracking-widest text-rose-600">
             03 · Contacto directo
           </span>
-          <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
+          <h2
+            id="contact-heading"
+            className="mt-2.5 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl"
+          >
             Arma tu mensaje y platiquemos
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
@@ -204,7 +208,14 @@ export function ContactSection() {
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
           {/* Columna izquierda: Formulario interactivo */}
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
+          <form
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSendWhatsApp();
+            }}
+            className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-xs sm:p-8 lg:col-span-7"
+          >
             {/* Paso 1 */}
             <div>
               <span
@@ -261,6 +272,9 @@ export function ContactSection() {
                   ref={nameInputRef}
                   id="contact-name"
                   type="text"
+                  autoComplete="name"
+                  aria-invalid={nameHint}
+                  aria-describedby={nameHint ? 'contact-name-hint' : undefined}
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -274,7 +288,11 @@ export function ContactSection() {
                   }`}
                 />
                 {nameHint && (
-                  <p className="mt-1.5 text-[11px] font-medium text-rose-600">
+                  <p
+                    id="contact-name-hint"
+                    role="status"
+                    className="mt-1.5 text-[11px] font-medium text-rose-700"
+                  >
                     Escribe tu nombre para saludarte mejor (o pulsa Enviar de nuevo para continuar).
                   </p>
                 )}
@@ -286,13 +304,14 @@ export function ContactSection() {
                   className="block text-xs font-bold uppercase tracking-wider text-stone-700"
                 >
                   Negocio o empresa{' '}
-                  <span className="font-normal lowercase text-stone-400">
+                  <span className="font-normal lowercase text-stone-500">
                     (opcional)
                   </span>
                 </label>
                 <input
                   id="contact-company"
                   type="text"
+                  autoComplete="organization"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="Ej. Distribuidora El Sol"
@@ -320,7 +339,7 @@ export function ContactSection() {
 
               {/* Chips de ideas rápidas */}
               <div className="mt-3">
-                <p className="text-[11px] font-medium text-stone-400">
+                <p className="text-[11px] font-medium text-stone-500">
                   Ideas rápidas para agregar con un clic:
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -338,7 +357,7 @@ export function ContactSection() {
                 </div>
               </div>
             </div>
-          </div>
+          </form>
 
           {/* Columna derecha: Vista previa en tiempo real */}
           <div className="lg:col-span-5 lg:sticky lg:top-24">
@@ -409,7 +428,7 @@ export function ContactSection() {
                   href={`https://wa.me/${WHATSAPP_PHONE}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-stone-900 underline decoration-rose-300 underline-offset-2 hover:text-rose-600"
+                  className="rounded-sm font-bold text-stone-900 underline decoration-rose-300 underline-offset-2 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
                 >
                   {WHATSAPP_DISPLAY}
                 </a>

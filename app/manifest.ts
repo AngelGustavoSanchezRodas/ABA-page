@@ -4,12 +4,12 @@ import { siteConfig } from '@/lib/config/site';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: siteConfig.name,
-    short_name: 'AAA',
+    short_name: 'Triple A',
     description: siteConfig.description,
     start_url: '/',
     display: 'standalone',
-    theme_color: '#0B1120',
-    background_color: '#0B1120',
+    theme_color: '#FFFBF7',
+    background_color: '#FFFBF7',
     icons: [
       {
         src: '/icon.svg',
