@@ -12,9 +12,9 @@ interface SiteConfig {
 export const siteConfig: SiteConfig = {
   name: 'Triple A Estudio',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://tripleaestudio.gua.gt',
-  title: 'Triple A Estudio | Software a Medida, Sistemas en Excel y Plantillas',
+  title: 'Triple A Estudio | Software a Medida, Sistemas en Google Sheets y Plantillas',
   description:
-    'Desarrollamos plataformas web, puntos de venta (POS), sistemas administrativos en Excel y plantillas corporativas en Guatemala para ordenar la operación de tu negocio.',
+    'Desarrollamos plataformas web, puntos de venta (POS), sistemas administrativos en Google Sheets y plantillas corporativas en Guatemala para ordenar la operación de tu negocio.',
   locale: 'es_GT',
   phone: '58463811',
   phoneCountryCode: '502',

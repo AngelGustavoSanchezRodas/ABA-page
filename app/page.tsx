@@ -30,7 +30,7 @@ const structuredData = {
         '@type': 'Offer',
         itemOffered: {
           '@type': 'Service',
-          name: 'Sistemas Operativos en Excel',
+          name: 'Sistemas Operativos en Google Sheets',
         },
       },
       {

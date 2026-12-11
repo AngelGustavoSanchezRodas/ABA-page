@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     'software a medida Guatemala',
     'desarrollo web Guatemala',
     'puntos de venta POS',
-    'sistemas en Excel',
+    'sistemas en Google Sheets',
     'automatización de procesos',
     'plantillas corporativas',
     'Triple A Estudio',

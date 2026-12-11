@@ -9,7 +9,7 @@ export const Footer = () => {
           <div>
             <TripleALogo />
             <p className="mt-3 max-w-sm text-sm text-stone-600">
-              Software a medida, sistemas en Excel y plantillas corporativas para ordenar tu trabajo diario.
+              Software a medida, sistemas en Google Sheets y plantillas corporativas para ordenar tu trabajo diario.
             </p>
           </div>
 

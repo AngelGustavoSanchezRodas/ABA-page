@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Triple A Estudio — Software a Medida, Sistemas en Excel y Plantillas';
+export const alt = 'Triple A Estudio — Software a Medida, Sistemas en Google Sheets y Plantillas';
 export const size = {
   width: 1200,
   height: 630,
@@ -68,7 +68,7 @@ export default function OpenGraphImage() {
               color: '#E11D48',
             }}
           >
-            Software · Sistemas en Excel · Plantillas
+            Software · Sistemas en Google Sheets · Plantillas
           </span>
           <div
             style={{

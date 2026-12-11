@@ -30,9 +30,9 @@ const SERVICE_CHOICES: ServiceChoice[] = [
     previewName: 'Software o Plataforma Web',
   },
   {
-    id: 'excel',
-    label: 'Sistema en Excel',
-    previewName: 'Sistema Operativo en Excel',
+    id: 'sheets',
+    label: 'Sistema en Google Sheets',
+    previewName: 'Sistema Operativo en Google Sheets',
   },
   {
     id: 'plantillas',

@@ -42,12 +42,12 @@ const HERO_TABS: HeroTab[] = [
     icon: Globe,
   },
   {
-    id: 'excel',
-    tabLabel: 'Excel',
-    badge: 'Sistema operativo en Excel',
+    id: 'sheets',
+    tabLabel: 'Sheets',
+    badge: 'Sistema operativo en Google Sheets',
     title: 'Control Operativo Automatizado',
     description:
-      'Hojas de cálculo blindadas con tableros automáticos, alertas de stock y flujos claros para tu equipo.',
+      'Hojas de Google Sheets en la nube con tableros automáticos, alertas de stock y flujos claros para tu equipo.',
     deliveryTime: '3 a 7 días hábiles',
     idealFor: 'Equipos que ya trabajan con hojas de cálculo',
     resultMetric: 'Reportes listos en 1 clic',

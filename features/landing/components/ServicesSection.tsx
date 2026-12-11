@@ -40,19 +40,19 @@ const SERVICES: ServiceItem[] = [
   },
   {
     number: '02',
-    id: 'excel',
+    id: 'sheets',
     category: 'Automatización inmediata',
-    title: 'Sistemas Operativos en Excel',
+    title: 'Sistemas Operativos en Google Sheets',
     description:
-      'Convertimos hojas de cálculo dispersas en herramientas estructuradas con validaciones, flujos automatizados y tableros ejecutivos para controlar caja y operaciones sin errores manuales.',
+      'Convertimos hojas de cálculo dispersas en herramientas conectadas en Google Sheets con validaciones, flujos automatizados y tableros ejecutivos para controlar caja y operaciones sin errores manuales.',
     deliveryBadge: 'Entrega: 3 – 7 días',
     bullets: [
       'Control diario de ventas, costos y márgenes',
       'Tableros gerenciales listos para tomar decisiones',
-      'Plantillas multiusuario con validación de errores',
+      'Plantillas colaborativas con validación de errores',
     ],
     presetMessage:
-      'Hola, buscamos ordenar nuestra operación con un sistema automatizado en Excel y tableros de control.',
+      'Hola, buscamos ordenar nuestra operación con un sistema automatizado en Google Sheets y tableros de control.',
   },
   {
     number: '03',
