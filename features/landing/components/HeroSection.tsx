@@ -5,9 +5,9 @@ import {
   ArrowRight,
   CheckCircle2,
   FileSpreadsheet,
-  FileText,
   Globe,
   Sparkles,
+  Zap,
 } from 'lucide-react';
 import {
   dispatchServiceSelection,
@@ -54,16 +54,16 @@ const HERO_TABS: HeroTab[] = [
     icon: FileSpreadsheet,
   },
   {
-    id: 'plantillas',
-    tabLabel: 'Plantillas',
-    badge: 'Documentación corporativa',
-    title: 'Cotizadores y Formatos Listos',
+    id: 'automatizaciones',
+    tabLabel: 'Automatización',
+    badge: 'WhatsApp y Herramientas Google',
+    title: 'Automatizaciones de WhatsApp y Procesos',
     description:
-      'Propuestas comerciales, manuales y formatos estandarizados para proyectar orden y profesionalismo.',
-    deliveryTime: '2 a 4 días hábiles',
-    idealFor: 'Ventas, servicios y administración',
-    resultMetric: 'Cotizaciones en menos de 3 min',
-    icon: FileText,
+      'Conectamos WhatsApp con Google Sheets, Forms, Drive y tus procesos diarios para enviar avisos, registrar pedidos y actualizar datos sin captura manual.',
+    deliveryTime: '3 a 10 días hábiles',
+    idealFor: 'Negocios que atienden y operan por WhatsApp',
+    resultMetric: 'Seguimiento y registro en automático',
+    icon: Zap,
   },
 ];
 
@@ -139,7 +139,7 @@ export function HeroSection() {
             id="hero-heading"
             className="text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]"
           >
-            Construimos el software, las plataformas y las plantillas que ordenan tu operación.
+            Construimos el software, los sistemas y las automatizaciones que ordenan tu operación.
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
@@ -214,7 +214,7 @@ export function HeroSection() {
                       setActiveIndex(index);
                       setIsPaused(true);
                     }}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 ${
+                    className={`rounded-lg px-2 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 sm:px-3 ${
                       isSelected
                         ? 'border border-stone-200/90 bg-white text-stone-900 shadow-[0_2px_0_0_#e7e5e4]'
                         : 'border border-transparent text-stone-500 hover:text-stone-800 active:translate-y-px'

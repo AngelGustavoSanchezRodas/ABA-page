@@ -41,7 +41,7 @@ const SERVICES: ServiceItem[] = [
   {
     number: '02',
     id: 'sheets',
-    category: 'Automatización inmediata',
+    category: 'Gestión en la nube',
     title: 'Sistemas Operativos en Google Sheets',
     description:
       'Convertimos hojas de cálculo dispersas en herramientas conectadas en Google Sheets con validaciones, flujos automatizados y tableros ejecutivos para controlar caja y operaciones sin errores manuales.',
@@ -49,26 +49,26 @@ const SERVICES: ServiceItem[] = [
     bullets: [
       'Control diario de ventas, costos y márgenes',
       'Tableros gerenciales listos para tomar decisiones',
-      'Plantillas colaborativas con validación de errores',
+      'Hojas colaborativas con validación de errores',
     ],
     presetMessage:
       'Hola, buscamos ordenar nuestra operación con un sistema automatizado en Google Sheets y tableros de control.',
   },
   {
     number: '03',
-    id: 'plantillas',
-    category: 'Estándar y orden',
-    title: 'Plantillas y Documentación Corporativa',
+    id: 'automatizaciones',
+    category: 'WhatsApp y Google Workspace',
+    title: 'Automatizaciones de WhatsApp y Procesos',
     description:
-      'Diseñamos formatos reutilizables y documentación lista para usar que permite a tu equipo cotizar, operar y entregar proyectos con una presentación impecable en la mitad de tiempo.',
-    deliveryBadge: 'Entrega: 2 – 4 días',
+      'Conectamos WhatsApp con herramientas de Google (Sheets, Forms, Drive, Calendar) y tus flujos internos para que confirmaciones, registros y avisos ocurran solos sin depender de trabajo manual.',
+    deliveryBadge: 'Entrega: 3 – 10 días',
     bullets: [
-      'Propuestas comerciales y cotizadores automatizados',
-      'Manuales de procesos y guías de operación interna',
-      'Formatos administrativos listos para impresión o envío digital',
+      'Mensajes, confirmaciones y alertas automáticas por WhatsApp',
+      'Conexión directa con Google Sheets, Forms, Drive y Calendar',
+      'Automatización de procesos repetitivos, seguimientos y reportes',
     ],
     presetMessage:
-      'Hola, necesito plantillas corporativas y formatos estandarizados para agilizar las cotizaciones y procesos de mi equipo.',
+      'Hola, quiero automatizar procesos de nuestro negocio conectando WhatsApp y herramientas de Google.',
   },
 ];
 
@@ -102,7 +102,7 @@ export function ServicesSection() {
             </h2>
           </div>
           <p className="text-sm leading-relaxed text-stone-600 md:col-span-5">
-            No vendemos paquetes cerrados. Implementamos desde una plantilla operativa hasta una plataforma web completa según lo que necesites resolver hoy.
+            No vendemos paquetes cerrados. Implementamos desde una automatización puntual hasta una plataforma web completa según lo que necesites resolver hoy.
           </p>
         </div>
 

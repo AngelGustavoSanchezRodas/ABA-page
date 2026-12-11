@@ -1,4 +1,4 @@
-export type ServiceOptionId = 'web-pos' | 'sheets' | 'plantillas' | 'asesoria';
+export type ServiceOptionId = 'web-pos' | 'sheets' | 'automatizaciones' | 'asesoria';
 
 export interface ServiceSelectionDetail {
   serviceId: ServiceOptionId;

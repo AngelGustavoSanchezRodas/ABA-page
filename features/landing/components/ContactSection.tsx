@@ -35,9 +35,9 @@ const SERVICE_CHOICES: ServiceChoice[] = [
     previewName: 'Sistema Operativo en Google Sheets',
   },
   {
-    id: 'plantillas',
-    label: 'Plantillas y Formatos',
-    previewName: 'Plantillas y Documentación Corporativa',
+    id: 'automatizaciones',
+    label: 'Automatizaciones (WhatsApp / Google)',
+    previewName: 'Automatizaciones de WhatsApp y Procesos',
   },
   {
     id: 'asesoria',
@@ -48,9 +48,9 @@ const SERVICE_CHOICES: ServiceChoice[] = [
 
 const QUICK_IDEA_CHIPS: string[] = [
   'Control de inventario y ventas',
-  'Cotizador automático',
+  'Conectar WhatsApp y Google Sheets',
   'Ordenar cierres de caja',
-  'Reemplazar hojas manuales',
+  'Automatizar avisos y seguimiento',
 ];
 
 const WHATSAPP_PHONE = '50258463811';

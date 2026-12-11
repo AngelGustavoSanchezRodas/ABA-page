@@ -3,7 +3,7 @@ const steps = [
     num: '01',
     title: 'Escuchamos cómo operas hoy',
     detail:
-      'Revisamos juntos tu flujo actual para detectar dónde se pierde tiempo o se duplican tareas, antes de escribir código o armar plantillas.',
+      'Revisamos juntos tu flujo actual para detectar dónde se pierde tiempo o se duplican tareas, antes de escribir código o configurar automatizaciones.',
   },
   {
     num: '02',

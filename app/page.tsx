@@ -37,7 +37,7 @@ const structuredData = {
         '@type': 'Offer',
         itemOffered: {
           '@type': 'Service',
-          name: 'Plantillas y Documentación Corporativa',
+          name: 'Automatizaciones de WhatsApp y Procesos con Google',
         },
       },
     ],
