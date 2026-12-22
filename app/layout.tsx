@@ -4,6 +4,7 @@ import { SmoothScrollProvider } from '@/shared/components/SmoothScrollProvider';
 import { Navbar } from '@/features/layout/components/Navbar';
 import { Footer } from '@/features/layout/components/Footer';
 import { FloatingContact } from '@/features/layout/components/FloatingContact';
+import { CookieBanner } from '@/features/layout/components/CookieBanner';
 import { siteConfig } from '@/lib/config/site';
 import './globals.css';
 
@@ -96,6 +97,7 @@ export default function RootLayout({
         {children}
         <Footer />
         <FloatingContact />
+        <CookieBanner />
       </body>
     </html>
   );

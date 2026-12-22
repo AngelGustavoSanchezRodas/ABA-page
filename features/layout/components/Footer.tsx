@@ -18,22 +18,28 @@ export const Footer = () => {
             className="flex flex-wrap gap-6 text-sm font-medium text-stone-600"
           >
             <Link
-              href="#services"
+              href="/#services"
               className="rounded-md transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
             >
               Servicios
             </Link>
             <Link
-              href="#benefits"
+              href="/#benefits"
               className="rounded-md transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
             >
               Forma de trabajo
             </Link>
             <Link
-              href="#contact"
+              href="/#contact"
               className="rounded-md transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
             >
               Contacto
+            </Link>
+            <Link
+              href="/privacidad"
+              className="rounded-md transition-colors hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            >
+              Privacidad y Términos
             </Link>
           </nav>
         </div>

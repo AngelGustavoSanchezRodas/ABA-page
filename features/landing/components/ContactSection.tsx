@@ -392,6 +392,10 @@ export function ContactSection() {
                   <span>Enviar mensaje por WhatsApp</span>
                 </button>
 
+                <p className="px-1 text-center text-[11px] leading-relaxed text-stone-600">
+                  Al continuar, se abrirá WhatsApp con el mensaje que generaste. No guardamos estos datos en el sitio; solo recibimos la información que tú decides enviarnos.
+                </p>
+
                 <button
                   type="button"
                   onClick={handleCopyMessage}
